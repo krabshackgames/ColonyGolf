@@ -40,6 +40,9 @@ namespace ColonyGolf
             public bool announced;
             public bool treeHit;          // clipped a tree at the end of the flight
             public bool treeAnnounced;
+            public bool wallBounce;       // bounced off a roofed wall or roof edge
+            public bool netHit;           // caught by a tall driving-range net
+            public bool barrierAnnounced;
             public Vector3 windDrift;     // how far the wind bent the flight (curves the arc)
         }
 
@@ -69,7 +72,8 @@ namespace ColonyGolf
         /// Returns how many ticks the ball keeps moving.
         /// </summary>
         public int Strike(Pawn pawn, Vector3 landing, Vector3 rest, bool putt, BallFinish finish,
-            string text = null, Color? textColor = null, bool treeHit = false, Vector3 windDrift = default)
+            string text = null, Color? textColor = null, bool treeHit = false, Vector3 windDrift = default,
+            bool wallBounce = false, bool netHit = false, bool lowArc = false)
         {
             Vector3 start = balls.TryGetValue(pawn, out Ball old) && !old.hidden ? GroundPos(old, out _) : pawn.DrawPos;
             start.y = landing.y = rest.y = 0f;
@@ -88,11 +92,13 @@ namespace ColonyGolf
                 startTick = Find.TickManager.TicksGame,
                 flightTicks = flightTicks,
                 rollTicks = rollTicks,
-                arcHeight = Mathf.Min(0.6f + flightDist * 0.17f, 4f),
+                arcHeight = GolfObstacles.ExpectedArcHeight(flightDist, lowArc),
                 finish = finish,
                 text = text,
                 textColor = textColor ?? Color.white,
                 treeHit = treeHit && !putt,
+                wallBounce = wallBounce && !putt,
+                netHit = netHit && !putt,
                 windDrift = putt ? Vector3.zero : new Vector3(windDrift.x, 0f, windDrift.z),
             };
             return flightTicks + rollTicks;
@@ -140,6 +146,24 @@ namespace ColonyGolf
                     {
                         GolfDefOf.ColonyGolf_TreeHit?.PlayOneShot(new TargetInfo(hc, map));
                         FleckMaker.ThrowDustPuffThick(b.landing + new Vector3(0f, 0f, 0.4f), map, 0.8f, new Color(0.36f, 0.55f, 0.24f));
+                    }
+                }
+                if ((b.wallBounce || b.netHit) && !b.barrierAnnounced && Elapsed(b) >= b.flightTicks)
+                {
+                    b.barrierAnnounced = true;
+                    IntVec3 hc = b.landing.ToIntVec3();
+                    if (hc.InBounds(map))
+                    {
+                        if (b.netHit)
+                        {
+                            GolfDefOf.ColonyGolf_SandThud?.PlayOneShot(new TargetInfo(hc, map));
+                            FleckMaker.ThrowDustPuffThick(b.landing + new Vector3(0f, 0f, 0.45f), map, 0.55f, new Color(0.84f, 0.9f, 0.94f));
+                        }
+                        else
+                        {
+                            GolfDefOf.ColonyGolf_TreeHit?.PlayOneShot(new TargetInfo(hc, map));
+                            FleckMaker.ThrowDustPuffThick(b.landing + new Vector3(0f, 0f, 0.35f), map, 0.65f, new Color(0.75f, 0.72f, 0.66f));
+                        }
                     }
                 }
                 if (!b.announced && (b.finish != BallFinish.None || !b.text.NullOrEmpty()) && Done(b))
@@ -197,6 +221,8 @@ namespace ColonyGolf
             {
                 if (b.hidden) continue;
                 Vector3 ground = GroundPos(b, out float height);
+                IntVec3 gc = ground.ToIntVec3();
+                if (height > 0.22f && gc.InBounds(map) && gc.Roofed(map)) height = 0.22f;
 
                 // A little wind arrow rides along with a ball in the air, longer in stronger wind.
                 if (height > 0.02f && wind.windStrength >= 0.25f)

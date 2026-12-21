@@ -63,12 +63,14 @@ namespace ColonyGolf
         // v0.8: weather and seasons.
         public static ThingDef ColonyGolf_MajorTrophy;
         public static ThingDef ColonyGolf_Windsock;
+        public static ThingDef ColonyGolf_NetPost;
         public static ThoughtDef ColonyGolf_WonMajor;
 
         // v0.9: visiting golfers.
         public static IncidentDef ColonyGolf_VisitingGolfers;
         public static JobDef ColonyGolf_PlayVisitor;
         public static JobDef ColonyGolf_PlayGuest;
+        public static JobDef ColonyGolf_PracticePutt;
         public static JobDef ColonyGolf_PlayMatch;
         public static JobDef ColonyGolf_BorrowClubs;
         public static DutyDef ColonyGolf_VisitGolf;
@@ -127,6 +129,10 @@ namespace ColonyGolf
             MaterialPool.MatFrom("Things/Mote/ColonyGolf_WindArrow", ShaderDatabase.Transparent);
         public static readonly Material BallShadowMat =
             MaterialPool.MatFrom("Things/Mote/ColonyGolf_BallShadow", ShaderDatabase.Transparent);
+        public static readonly Material NetMeshEWMat =
+            MaterialPool.MatFrom("Things/Building/ColonyGolf/GolfNetMesh_EW", ShaderDatabase.Transparent);
+        public static readonly Material NetMeshNSMat =
+            MaterialPool.MatFrom("Things/Building/ColonyGolf/GolfNetMesh_NS", ShaderDatabase.Transparent);
 
         /// <summary>Flag styles for the golf hole. Index 0 is the default red flag.</summary>
         public static readonly string[] FlagStyleNames = { "Red flag", "Yellow flag", "Blue flag", "White flag", "No flag (cup only)" };

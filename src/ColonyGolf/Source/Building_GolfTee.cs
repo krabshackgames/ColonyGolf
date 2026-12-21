@@ -206,6 +206,11 @@ namespace ColonyGolf
 
             var otherTees = Map.listerThings.ThingsOfDef(GolfDefOf.ColonyGolf_GolfTee)
                 .OfType<Building_GolfTee>().Where(t => t != this).ToList();
+            // v1.3: prefer holes that aren't practice only, so a new tee next to a practice
+            // putting green doesn't grab one of its holes. Practice-only holes are still used
+            // if there is nothing else.
+            var regular = holes.Where(h => !h.PracticeOnly).ToList();
+            if (regular.Count > 0) holes = regular;
             var unused = holes.Where(h => !otherTees.Any(t => t.linkedHole == h)).ToList();
             var pool = unused.Count > 0 ? unused : holes;
             return pool.MinBy(h => Position.DistanceToSquared(h.Position));
@@ -289,6 +294,10 @@ namespace ColonyGolf
                 sb.AppendLine($"Course hole {courseNumber} of {tees.Count} (course par {course.CoursePar(tees)})");
                 string rec = course.RecordLine();
                 if (rec != null) sb.AppendLine(rec);
+            }
+            else if (OnCourse && LinkedHole != null && LinkedHole.PracticeOnly)
+            {
+                sb.AppendLine($"Practice only: this hole is marked practice only, so course hole {courseNumber} is left out of the course for now");
             }
             else
             {

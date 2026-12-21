@@ -44,7 +44,9 @@
   <ThingDef ParentName="ColonyGolf_GolfBuildingBase">
     <defName>ColonyGolf_GolfHole</defName>
     <label>golf hole</label>
-    <description>A cup with a flag on a small patch of green. Build a golf tee a few cells away and colonists will try to sink their ball here in as few strokes as possible. Use "Flag style" to change the flag color or take it out.\n\nPaint a putting green around the hole and colonists will sink more putts.</description>
+    <description>A cup with a flag on a small patch of green. Build a golf tee a few cells away and colonists will try to sink their ball here in as few strokes as possible. Use "Flag style" to change the flag color or take it out.\n\nPaint a putting green around the hole and colonists will sink more putts.
+
+Use "Practice only" to make this hole a putting practice hole, for example on a practice putting green with several holes. Practice-only holes are never part of the numbered course, and colonists and guests putt on them for recreation even without a tee.</description>
     <thingClass>ColonyGolf.Building_GolfHole</thingClass>
     <graphicData>
       <texPath>Things/Building/ColonyGolf/GolfHole</texPath>

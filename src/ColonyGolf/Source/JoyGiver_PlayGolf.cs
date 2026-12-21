@@ -49,16 +49,23 @@ namespace ColonyGolf
             Building_GolfTee firstCourseTee = tournamentOn ? null : GolfCourseComponent.For(map)?.CourseTees().FirstOrDefault();
             bool courseOpen = firstCourseTee != null && CanPlay(pawn, firstCourseTee);
 
+            // v1.3: with no course and no practice tee, putting practice is the only golf.
+            // Otherwise practice-only holes share the practice choice with practice tees.
+            Job putting = GolfPractice.TryGiveColonistJob(pawn);
+
             // Practice holes: tees with no course number.
             List<Building_GolfTee> practice = map.listerThings.ThingsOfDef(GolfDefOf.ColonyGolf_GolfTee)
                 .OfType<Building_GolfTee>()
                 .Where(tee => !tee.OnCourse && CanPlay(pawn, tee))
                 .ToList();
 
-            if (courseOpen && (practice.Count == 0 || Rand.Chance(CourseChance)))
+            bool anyPractice = practice.Count > 0 || putting != null;
+            if (courseOpen && (!anyPractice || Rand.Chance(CourseChance)))
             {
                 return (JobMaker.MakeJob(GolfDefOf.ColonyGolf_PlayCourse, firstCourseTee, firstCourseTee.LinkedHole));
             }
+            // Putting practice and practice tees are equally likely when both exist.
+            if (putting != null && (practice.Count == 0 || Rand.Bool)) return putting;
 
             // Closer tees are more likely, but colonists still wander to far ones.
             if (practice.TryRandomElementByWeight(
@@ -66,7 +73,9 @@ namespace ColonyGolf
             {
                 return (JobMaker.MakeJob(GolfDefOf.ColonyGolf_PlayGolf, chosen, chosen.LinkedHole));
             }
-            return null;
+
+            // v1.3: putting practice on practice-only holes, also when the map has no tee at all.
+            return GolfPractice.TryGiveColonistJob(pawn);
         }
 
         public static bool CanPlay(Pawn pawn, Building_GolfTee tee)

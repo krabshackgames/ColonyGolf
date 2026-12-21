@@ -242,6 +242,7 @@ namespace ColonyGolf
         public override void ExposeData()
         {
             base.ExposeData();
+            GolfStuffCompat.FixOldSavesOnLoad();
             Scribe_Collections.Look(ref records, "records", LookMode.Value, LookMode.Deep);
             Scribe_Values.Look(ref championId, "championId");
             Scribe_Values.Look(ref rivalAId, "rivalAId");

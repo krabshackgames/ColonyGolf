@@ -217,12 +217,15 @@ namespace ColonyGolf
             List<Building_GolfTee> practice = map.listerThings.ThingsOfDef(GolfDefOf.ColonyGolf_GolfTee)
                 .OfType<Building_GolfTee>().Where(t => !t.OnCourse && Playable(pawn, src, t)).ToList();
 
+            Job putting = GolfPractice.TryGiveGuestJob(pawn, src);
+            bool anyPractice = practice.Count > 0 || putting != null;
             Building_GolfTee chosen = null;
-            if (firstCourse != null && (practice.Count == 0 || Rand.Chance(CourseChance))) chosen = firstCourse;
-            else if (practice.Count > 0)
+            if (firstCourse != null && (!anyPractice || Rand.Chance(CourseChance))) chosen = firstCourse;
+            else if (practice.Count > 0 && (putting == null || Rand.Bool))
             {
                 practice.TryRandomElementByWeight(t => 1f / (1f + pawn.Position.DistanceTo(t.Position)), out chosen);
             }
+            else if (putting != null) return putting;
             if (chosen == null) return null;
             return JobMaker.MakeJob(GolfDefOf.ColonyGolf_PlayGuest, chosen, chosen.LinkedHole);
         }

@@ -478,6 +478,16 @@ namespace ColonyGolf
                     text = shot.stuckInBunker ? "Still in the bunker" : "Bunker!";
                     color = new Color(0.95f, 0.85f, 0.55f);
                 }
+                else if (shot.netHit)
+                {
+                    text = "Caught by the net!";
+                    color = new Color(0.75f, 0.88f, 0.95f);
+                }
+                else if (shot.wallBounce)
+                {
+                    text = "Bounced off the wall!";
+                    color = new Color(0.95f, 0.82f, 0.65f);
+                }
                 else if (shot.treeHit)
                 {
                     text = "Clipped a tree!";
@@ -514,7 +524,7 @@ namespace ColonyGolf
                 color = new Color(0.75f, 0.9f, 1f);
             }
             int moving = GolfBallRenderer.For(map)?.Strike(pawn, shot.putt ? visualRest : shot.landing, visualRest,
-                shot.putt, finish, text, color, shot.treeHit, shot.windDrift) ?? 0;
+                shot.putt, finish, text, color, shot.treeHit, shot.windDrift, shot.wallBounce, shot.netHit, shot.lowArc) ?? 0;
             ballMovingUntil = Find.TickManager.TicksGame + Mathf.Min(moving, 150);
 
             if (shot.holed || pickedUp)

@@ -113,6 +113,7 @@
 
 [h2]Recent changes[/h2]
 [list]
+[*] [b]1.3[/b]: golf scoreboard and golf bag rack can be built from wood, metal or stone; new "Practice only" button on golf holes for putting practice; golf balls no longer fly through roofs or over roofed walls; new buildable Golf Net Post that stretches a tall driving-range net between two posts.
 [*] [b]1.2[/b]: fixed a red error from golf tree and hedge planting and hedges sometimes planting a tree; new painted golf hedge; putts in water now count as a hazard; golf surfaces for other mods.
 [*] [b]1.1[/b]: optional guest golf for Hospitality and Hotels and Recreation, plus new mod settings.
 [*] [b]1.0.1[/b]: fixed a red error when building a golf bag rack.

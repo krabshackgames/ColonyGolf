@@ -92,4 +92,15 @@
     <reportString>borrowing golf clubs.</reportString>
   </JobDef>
 
+  <!-- v1.3: putting practice on a hole marked "Practice only". No tee needed. -->
+  <JobDef>
+    <defName>ColonyGolf_PracticePutt</defName>
+    <driverClass>ColonyGolf.JobDriver_PracticePutt</driverClass>
+    <reportString>practicing putts.</reportString>
+    <joyDuration>4000</joyDuration>
+    <joyMaxParticipants>2</joyMaxParticipants>
+    <joyKind>ColonyGolf_Golf</joyKind>
+    <joyGainRate>1</joyGainRate>
+  </JobDef>
+
 </Defs>

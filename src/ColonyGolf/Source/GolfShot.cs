@@ -18,6 +18,9 @@ namespace ColonyGolf
         public bool bunker;       // came to rest in a bunker
         public bool stuckInBunker;// failed to get out of a bunker
         public bool treeHit;      // clipped a tree or hedge in flight and dropped near it
+        public bool wallBounce;   // bounced off a roofed wall or overhead roof edge
+        public bool netHit;       // caught by a tall driving-range golf net
+        public bool lowArc;       // hit from under a roof (keep trajectory low)
         public bool layUp;        // played toward a dogleg corner instead of the pin
         public Vector3 windDrift; // how far the wind pushed this shot in the air (zero for putts)
         public GolfLie fromLie;
@@ -97,6 +100,8 @@ namespace ColonyGolf
             bool paintedTee = lie == GolfLie.TeeBox;
             if (strokeNumber == 1) lie = GolfLie.TeeBox; // you always get to tee it up
             r.fromLie = lie;
+            bool startRoofed = ball.ToIntVec3().InBounds(map) && ball.ToIntVec3().Roofed(map);
+            r.lowArc = startRoofed;
 
             Vector3 toCup = cup - ball;
             float d = toCup.MagnitudeHorizontal();
@@ -115,7 +120,8 @@ namespace ColonyGolf
                 make *= clubs.putting;
                 // Slow, wet greens: long putts are harder to judge (up to -8%).
                 make *= 1f - 0.08f * cond.wet * Mathf.Clamp01((d - 1.5f) / 3f);
-                if (Rand.Chance(Mathf.Min(make, 0.97f)))
+                bool puttBlockedToCup = GolfObstacles.TryHitBarrier(map, ball, cup, 0f, out BarrierHit puttCupHit);
+                if (!puttBlockedToCup && Rand.Chance(Mathf.Min(make, 0.97f)))
                 {
                     r.holed = true;
                     r.landing = r.rest = cup;
@@ -131,7 +137,18 @@ namespace ColonyGolf
                 if (shortMiss) leave = Mathf.Min(leave * (1f + 0.25f * cond.wet), d * 0.7f);
                 Vector3 side = shortMiss ? -dir : dir;
                 Vector3 missDir = Quaternion.AngleAxis(Rand.Range(-40f, 40f), Vector3.up) * side;
-                r.landing = r.rest = cup + missDir * leave;
+                Vector3 puttTarget = cup + missDir * leave;
+                if (GolfObstacles.TryHitBarrier(map, ball, puttTarget, 0f, out BarrierHit puttHit))
+                {
+                    r.netHit = puttHit.kind == BarrierKind.Net;
+                    r.wallBounce = puttHit.kind != BarrierKind.Net;
+                    r.landing = puttHit.hitPoint;
+                    r.rest = puttHit.safePoint;
+                    FinishRest(ref r, map, pawn, puttHit.safePoint, cup);
+                    KeepOnApproachSide(ref r, map, puttHit.safePoint);
+                    return r;
+                }
+                r.landing = r.rest = puttTarget;
                 FinishRest(ref r, map, pawn, ball, cup);
                 return r;
             }
@@ -207,7 +224,7 @@ namespace ColonyGolf
             }
 
             // Rare hole in one or chip-in when going for the pin.
-            if (goingForPin && !r.stuckInBunker && d > GolfUtility.PuttDistance)
+            if (goingForPin && !r.stuckInBunker && d > GolfUtility.PuttDistance && !GolfObstacles.TryHitBarrier(map, ball, cup, GolfObstacles.ExpectedArcHeight(d, startRoofed), out _))
             {
                 float holeOut = (strokeNumber == 1 ? 0.008f + 0.022f * skill : 0.015f + 0.035f * skill)
                     * Mathf.Min(sight, 1f) * (d <= GolfUtility.Par3MaxDistance ? 1f : 0.15f)
@@ -232,8 +249,13 @@ namespace ColonyGolf
             r.windDrift = drift;
             r.landing = ClampToMap(ball + shotDir * carry + drift, map);
 
-            // Trees and hedges in the way can knock the ball down.
-            if (GolfObstacles.TryClip(map, ball, r.landing, out Vector3 hit, out _))
+            // Check hard barriers (tall golf net, roofed wall, overhead roof edge) and trees/hedges.
+            // Whichever occurs first along the flight wins.
+            float flightDist = (r.landing - ball).MagnitudeHorizontal();
+            float arcH = GolfObstacles.ExpectedArcHeight(flightDist, startRoofed);
+            bool hasBarrier = GolfObstacles.TryHitBarrier(map, ball, r.landing, arcH, out BarrierHit barrier);
+
+            if (GolfObstacles.TryClip(map, ball, r.landing, out Vector3 hit, out _, hasBarrier ? barrier.frac : 1f))
             {
                 r.treeHit = true;
                 r.landing = hit;
@@ -241,6 +263,35 @@ namespace ColonyGolf
                 r.rest = ClampToMap(hit - shotDir * Rand.Range(0.3f, 1.5f) + side * Rand.Range(-1f, 1f), map);
                 if (TryApplyHazard(ref r, r.rest, ball, cup, map, pawn)) return r;
                 FinishRest(ref r, map, pawn, ball, cup);
+                return r;
+            }
+
+            if (hasBarrier)
+            {
+                r.landing = ClampToMap(barrier.hitPoint, map);
+                Vector3 safe = ClampToMap(barrier.safePoint, map);
+                Vector3 side = new Vector3(shotDir.z, 0f, -shotDir.x);
+                Vector3 bounce;
+                if (barrier.kind == BarrierKind.Net)
+                {
+                    r.netHit = true;
+                    bounce = ClampToMap(safe - shotDir * Rand.Range(0.15f, 0.45f) + side * Rand.Range(-0.25f, 0.25f), map);
+                }
+                else
+                {
+                    r.wallBounce = true;
+                    bounce = ClampToMap(safe - shotDir * Rand.Range(0.35f, 1.1f) + side * Rand.Range(-0.7f, 0.7f), map);
+                }
+                // Keep the bounce strictly on the golfer's open side (never cross the wall/net).
+                if (!GoodBallCell(bounce.ToIntVec3(), map, pawn, allowWater: true)
+                    || GolfObstacles.TryHitBarrier(map, safe, bounce, 0f, out _))
+                {
+                    bounce = safe;
+                }
+                r.rest = bounce;
+                if (TryApplyHazard(ref r, r.rest, ball, cup, map, pawn)) return r;
+                FinishRest(ref r, map, pawn, safe, cup);
+                KeepOnApproachSide(ref r, map, safe);
                 return r;
             }
 
@@ -263,7 +314,7 @@ namespace ColonyGolf
                 // v1.2: a thing that swallows the ball (for example a tar pit marked lost ball, or water) can be
                 // impassable, so check hazards before the roll stops at walls and obstacles.
                 if (TryApplyHazard(ref r, next, ball, cup, map, pawn)) return r;
-                if (!c.Walkable(map) || GolfObstacles.ObstacleAt(c, map) != null) break;
+                if (!c.Walkable(map) || GolfObstacles.ObstacleAt(c, map) != null || (GolfNetMapComponent.For(map)?.TryHitNet(rest, next, out _, out _) ?? false)) break;
                 rest = next;
                 // A ball rolling over the cup sometimes drops in.
                 if ((next - cup).MagnitudeHorizontal() < 0.25f && Rand.Chance(0.12f))
@@ -338,6 +389,35 @@ namespace ColonyGolf
                 case GolfLie.Bunker: return 0f;
                 default: return 0.8f;
             }
+        }
+
+        /// <summary>
+        /// v1.3: after a ball bounces off a wall, roof edge or net, FinishRest may have moved it to the
+        /// nearest reachable cell, which could be on the far side of the barrier. If the resting spot is
+        /// across the barrier from the safe approach point, drop it back on the approach side instead.
+        /// </summary>
+        private static void KeepOnApproachSide(ref GolfShotResult r, Map map, Vector3 safe)
+        {
+            if (r.water || r.lostBall || r.holed) return;
+            if (!GolfObstacles.TryHitBarrier(map, safe, r.rest, 0f, out _)) return;
+            IntVec3 safeCell = safe.ToIntVec3();
+            if (safeCell.InBounds(map) && safeCell.Standable(map))
+            {
+                r.rest = safe;
+            }
+            else
+            {
+                foreach (IntVec3 c in GenRadial.RadialCellsAround(safeCell.ClampInsideMap(map), 6f, true))
+                {
+                    if (!c.InBounds(map) || !c.Standable(map)) continue;
+                    if (GolfObstacles.TryHitBarrier(map, safe, c.ToVector3Shifted(), 0f, out _)) continue;
+                    r.rest = c.ToVector3Shifted();
+                    break;
+                }
+            }
+            r.rest.y = 0f;
+            r.restLie = GolfTerrain.LieAt(r.rest.ToIntVec3(), map);
+            r.bunker = r.restLie == GolfLie.Bunker;
         }
 
         /// <summary>Snaps the resting ball to a cell the golfer can stand on and records its lie.</summary>

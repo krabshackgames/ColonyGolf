@@ -43,7 +43,7 @@ namespace ColonyGolf
         {
             return map.listerThings.ThingsOfDef(GolfDefOf.ColonyGolf_GolfTee)
                 .OfType<Building_GolfTee>()
-                .Where(t => t.CourseNumber > 0 && t.LinkedHole != null)
+                .Where(t => t.CourseNumber > 0 && t.LinkedHole != null && !t.LinkedHole.PracticeOnly)
                 .OrderBy(t => t.CourseNumber)
                 .ToList();
         }
@@ -122,12 +122,13 @@ namespace ColonyGolf
         /// </summary>
         public int AutoNumberFrom(Building_GolfTee first)
         {
-            if (first.LinkedHole == null) return 0;
+            if (first.LinkedHole == null || first.LinkedHole.PracticeOnly) return 0;
             var all = map.listerThings.ThingsOfDef(GolfDefOf.ColonyGolf_GolfTee)
                 .OfType<Building_GolfTee>().ToList();
             foreach (var t in all) t.CourseNumber = 0;
 
-            var remaining = all.Where(t => t != first && t.LinkedHole != null).ToList();
+            // v1.3: tees linked to practice-only holes stay off the course.
+            var remaining = all.Where(t => t != first && t.LinkedHole != null && !t.LinkedHole.PracticeOnly).ToList();
             first.CourseNumber = 1;
             int number = 1;
             Building_GolfTee prev = first;
@@ -145,6 +146,7 @@ namespace ColonyGolf
         public override void ExposeData()
         {
             base.ExposeData();
+            GolfStuffCompat.FixOldSavesOnLoad();
             Scribe_Values.Look(ref recordStrokes, "recordStrokes", 0);
             Scribe_Values.Look(ref recordToPar, "recordToPar", GolfRecord.NoScore);
             Scribe_Values.Look(ref recordHolder, "recordHolder");

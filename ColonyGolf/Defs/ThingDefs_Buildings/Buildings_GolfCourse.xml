@@ -136,6 +136,9 @@
     <graphicData>
       <texPath>Things/Building/ColonyGolf/Scoreboard</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
+      <!-- Masks (Scoreboard_*m.png): only the wooden frame, back and legs take the material's color;
+           the green board, chalk lines and flag stay as painted. -->
+      <shaderType>CutoutComplex</shaderType>
       <drawSize>(2,1)</drawSize>
     </graphicData>
     <size>(2,1)</size>
@@ -158,10 +161,17 @@
       <Beauty>4</Beauty>
       <JoyGainFactor>1</JoyGainFactor>
     </statBases>
+    <!-- v1.3: stuffable (wood, metal or stone). Existing v1.2 scoreboards load as wood (see GolfStuffCompat). -->
+    <stuffCategories>
+      <li>Woody</li>
+      <li>Metallic</li>
+      <li>Stony</li>
+    </stuffCategories>
+    <costStuffCount>50</costStuffCount>
     <costList>
-      <WoodLog>50</WoodLog>
       <Steel>20</Steel>
     </costList>
+    <defaultStuff>WoodLog</defaultStuff>
     <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
     <building>
       <joyKind>ColonyGolf_Golf</joyKind>
@@ -175,11 +185,14 @@
   <ThingDef ParentName="BuildingBase">
     <defName>ColonyGolf_GolfBagRack</defName>
     <label>golf bag rack</label>
-    <description>A wooden rack with slots for three golf bags. Stores golf clubs (up to 3 sets) and marks a room as the clubhouse. Visiting golfers borrow a set from it and return it after their round. Rotate it while placing (Q and E).</description>
+    <description>A rack with slots for three golf bags. Stores golf clubs (up to 3 sets) and marks a room as the clubhouse. Visiting golfers borrow a set from it and return it after their round. Rotate it while placing (Q and E).</description>
     <thingClass>ColonyGolf.Building_GolfBagRack</thingClass>
     <graphicData>
       <texPath>Things/Building/ColonyGolf/GolfBagRack</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
+      <!-- Masks (GolfBagRack*m.png): only the rack itself takes the material's color;
+           the golf bags and clubs stay as painted. -->
+      <shaderType>CutoutComplex</shaderType>
       <drawSize>(1,1)</drawSize>
     </graphicData>
     <altitudeLayer>Building</altitudeLayer>
@@ -207,9 +220,14 @@
       <Flammability>1.0</Flammability>
       <Beauty>2</Beauty>
     </statBases>
-    <costList>
-      <WoodLog>40</WoodLog>
-    </costList>
+    <!-- v1.3: stuffable (wood, metal or stone). Existing v1.2 racks load as wood (see GolfStuffCompat). -->
+    <stuffCategories>
+      <li>Woody</li>
+      <li>Metallic</li>
+      <li>Stony</li>
+    </stuffCategories>
+    <costStuffCount>40</costStuffCount>
+    <defaultStuff>WoodLog</defaultStuff>
     <building>
       <!-- Blueprint_Storage gives the construction frame its own StorageSettings
            so Frame.CompleteConstruction can CopyFrom them when the rack is finished.
@@ -274,6 +292,56 @@
       <WoodLog>8</WoodLog>
       <Steel>6</Steel>
     </costList>
+    <building>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+  </ThingDef>
+
+
+  <!-- v1.3: tall driving-range safety net post; aligned posts within 6 tiles auto-connect a tall net. -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>ColonyGolf_NetPost</defName>
+    <label>golf net post</label>
+    <description>A tall driving-range netting pole. Place two posts in a straight line (up to 6 tiles apart, with no solid wall between them) and a tall safety net automatically stretches between them with no extra buildings needed in between. Catches even high lofted golf shots so stray drives stay on the range.</description>
+    <thingClass>ColonyGolf.Building_GolfNetPost</thingClass>
+    <graphicData>
+      <texPath>Things/Building/ColonyGolf/GolfNetPost</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>CutoutComplex</shaderType>
+      <drawSize>(1,2)</drawSize>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>40</pathCost>
+    <fillPercent>0.25</fillPercent>
+    <rotatable>false</rotatable>
+    <size>(1,1)</size>
+    <designationCategory>ColonyGolf_Golf</designationCategory>
+    <uiOrder>2350</uiOrder>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories>
+      <li>BuildingsJoy</li>
+    </thingCategories>
+    <placeWorkers>
+      <li>ColonyGolf.PlaceWorker_GolfNetPost</li>
+    </placeWorkers>
+    <statBases>
+      <MaxHitPoints>100</MaxHitPoints>
+      <WorkToBuild>500</WorkToBuild>
+      <Mass>8</Mass>
+      <Flammability>0.5</Flammability>
+      <Beauty>1</Beauty>
+    </statBases>
+    <stuffCategories>
+      <li>Metallic</li>
+      <li>Woody</li>
+    </stuffCategories>
+    <costStuffCount>12</costStuffCount>
+    <costList>
+      <Cloth>8</Cloth>
+    </costList>
+    <defaultStuff>Steel</defaultStuff>
     <building>
       <ai_chillDestination>false</ai_chillDestination>
     </building>

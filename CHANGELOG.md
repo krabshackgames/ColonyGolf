@@ -1,5 +1,11 @@
 # Colony Golf changelog
 
+## v1.3.0
+- The golf scoreboard and golf bag rack can now be built from wood, metal or stone.
+- Golf holes have a new "Practice only" button. Practice-only holes are left out of the course, and colonists and guests use them for putting practice, so you can build a practice putting green with several holes.
+- Golf balls no longer fly through roofs or over roofed walls (balls bounce off roofed walls and roof edges while still clearing unroofed outdoor walls, and covered tee boxes shoot cleanly out onto the fairway).
+- New buildable Golf Net Post (Architect > Golf): place two posts in a straight line up to 6 tiles apart and a tall driving-range safety net automatically stretches between them to catch stray drives, with no extra buildings needed in between.
+
 ## v1.2.0
 - Fixed a red error in the log from golf tree and hedge planting (reported with Smarter Construction installed).
 - Fixed golf hedges sometimes planting a tree instead.
