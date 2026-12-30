@@ -102,4 +102,19 @@
     </stages>
   </ThoughtDef>
 
+  <!-- v1.4: bonked by a stray golf ball while wandering on the course. -->
+  <ThoughtDef>
+    <defName>ColonyGolf_HitByBall</defName>
+    <thoughtClass>Thought_Memory</thoughtClass>
+    <durationDays>0.5</durationDays>
+    <stackLimit>1</stackLimit>
+    <stages>
+      <li>
+        <label>hit by a golf ball</label>
+        <description>Ow! A stray golf ball landed right on me. Somebody yell fore next time!</description>
+        <baseMoodEffect>-2</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
 </Defs>

@@ -108,6 +108,16 @@ namespace ColonyGolf
             yield return new StatDrawEntry(StatCategoryDefOf.Apparel, "Golf distance", Fmt(e.distance), string.Format(explain, imp), 4100);
             yield return new StatDrawEntry(StatCategoryDefOf.Apparel, "Golf aim scatter", Fmt(e.accuracy), string.Format(explain, imp) + "\n\nLower scatter means straighter shots.", 4099);
             yield return new StatDrawEntry(StatCategoryDefOf.Apparel, "Golf putting", Fmt(e.putting), string.Format(explain, imp), 4098);
+            if (def.tools != null && def.tools.Count > 0)
+            {
+                Tool tool = def.tools[0];
+                float damage = tool.AdjustedBaseMeleeDamageAmount(this, DamageDefOf.Blunt);
+                float cooldown = tool.AdjustedCooldown(this);
+                yield return new StatDrawEntry(StatCategoryDefOf.Apparel, "Defensive club swing",
+                    damage.ToString("0.#") + " blunt damage, " + cooldown.ToString("0.##") + " s",
+                    "While worn, this set can be used to defend against attackers in melee. It hits harder than bare fists but is weaker than a proper weapon. The set's material and quality make a small difference. When the wearer holds no weapon, the club is their main attack, with only an occasional punch. A stronger weapon the wearer is holding is still preferred. During the swing, the club shows in the wearer's hand, and the combat log names the golf club.",
+                    4097);
+            }
         }
 
         private static string Fmt(float f) => f.ToStringPercent("0");

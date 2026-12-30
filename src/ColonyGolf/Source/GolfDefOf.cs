@@ -19,6 +19,7 @@ namespace ColonyGolf
         public static JobDef ColonyGolf_PlayCourse;
         public static JoyKindDef ColonyGolf_Golf;
         public static ThoughtDef ColonyGolf_PlayedGolf;
+        public static ThoughtDef ColonyGolf_HitByBall;
         public static ThoughtDef ColonyGolf_HoleInOne;
         public static ThoughtDef ColonyGolf_FinishedRound;
         public static ThoughtDef ColonyGolf_ColonyChampion;

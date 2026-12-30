@@ -304,6 +304,9 @@ namespace ColonyGolf
                 sb.AppendLine("Practice hole (not on the course)");
             }
 
+            string teeTime = GolfTeeTimeComponent.For(Map)?.InspectStatus(this);
+            if (!teeTime.NullOrEmpty()) sb.AppendLine(teeTime);
+
             string top = GolfUtility.TopGolferLine();
             if (top != null) sb.AppendLine(top);
             return sb.ToString().TrimEnd();

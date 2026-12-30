@@ -5,7 +5,7 @@
   <ThingDef ParentName="ApparelBase">
     <defName>ColonyGolf_GolfClubs</defName>
     <label>golf club set</label>
-    <description>A bag of golf clubs: a driver, a few irons, a wedge and a putter. A colonist wearing a set plays noticeably better golf than one swinging improvised clubs, and better-made sets hit farther and straighter and putt better.\n\nThe set has its own slot, so it doesn't replace any other apparel. Colonists without a set can still golf with improvised clubs, at a small penalty.\n\nMasterwork and legendary sets are a joy to swing.</description>
+    <description>A bag of golf clubs: a driver, a few irons, a wedge and a putter. A colonist wearing a set plays noticeably better golf than one swinging improvised clubs, and better-made sets hit farther and straighter and putt better.\n\nThe set has its own slot, so it doesn't replace any other apparel. Colonists without a set can still golf with improvised clubs, at a small penalty.\n\nIn a pinch, the wearer can swing a club from the set to defend themselves in melee. It's better than fighting with bare fists, but weaker than a proper weapon. When the wearer holds no weapon, the club is their main attack, with only an occasional punch. Any weapon they're holding stays equipped. During the swing, the club shows in the wearer's hand, and the combat log names the golf club.\n\nMasterwork and legendary sets are a joy to swing.</description>
     <thingClass>ColonyGolf.Apparel_GolfClubs</thingClass>
     <techLevel>Medieval</techLevel>
     <graphicData>
@@ -43,9 +43,25 @@
       <scoreOffset>0.3</scoreOffset>
       <canBeGeneratedToSatisfyWarmth>false</canBeGeneratedToSatisfyWarmth>
     </apparel>
+    <!-- A defensive swing only. No equipmentType: the set stays in the golf bag slot. -->
+    <tools>
+      <li>
+        <label>golf club</label>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+        <power>11</power>
+        <cooldownTime>2</cooldownTime>
+        <!-- Selection weight only. CompGolfClubDefense uses this when no weapon is held. -->
+        <chanceFactor>3.5</chanceFactor>
+      </li>
+    </tools>
     <comps>
       <li>
         <compClass>CompQuality</compClass>
+      </li>
+      <li>
+        <compClass>ColonyGolf.CompGolfClubDefense</compClass>
       </li>
     </comps>
     <recipeMaker>

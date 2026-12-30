@@ -7,7 +7,7 @@
     <driverClass>ColonyGolf.JobDriver_PlayGolf</driverClass>
     <reportString>playing golf.</reportString>
     <joyDuration>4000</joyDuration>
-    <joyMaxParticipants>3</joyMaxParticipants>
+    <joyMaxParticipants>8</joyMaxParticipants>
     <joyKind>ColonyGolf_Golf</joyKind>
     <joyGainRate>1</joyGainRate>
   </JobDef>
@@ -18,7 +18,7 @@
     <driverClass>ColonyGolf.JobDriver_PlayGolf</driverClass>
     <reportString>playing a round of golf.</reportString>
     <joyDuration>4000</joyDuration>
-    <joyMaxParticipants>3</joyMaxParticipants>
+    <joyMaxParticipants>8</joyMaxParticipants>
     <joyKind>ColonyGolf_Golf</joyKind>
     <joyGainRate>1</joyGainRate>
   </JobDef>
@@ -29,7 +29,7 @@
     <driverClass>ColonyGolf.JobDriver_PlayGolf</driverClass>
     <reportString>playing in the golf tournament.</reportString>
     <joyDuration>40000</joyDuration>
-    <joyMaxParticipants>3</joyMaxParticipants>
+    <joyMaxParticipants>8</joyMaxParticipants>
     <joyKind>ColonyGolf_Golf</joyKind>
     <joyGainRate>1</joyGainRate>
   </JobDef>
@@ -68,7 +68,7 @@
     <driverClass>ColonyGolf.JobDriver_PlayGolf</driverClass>
     <reportString>golfing as a guest.</reportString>
     <joyDuration>4000</joyDuration>
-    <joyMaxParticipants>3</joyMaxParticipants>
+    <joyMaxParticipants>8</joyMaxParticipants>
     <joyKind>ColonyGolf_Golf</joyKind>
     <joyGainRate>1</joyGainRate>
   </JobDef>
@@ -79,7 +79,7 @@
     <driverClass>ColonyGolf.JobDriver_PlayGolf</driverClass>
     <reportString>playing a golf match.</reportString>
     <joyDuration>40000</joyDuration>
-    <joyMaxParticipants>3</joyMaxParticipants>
+    <joyMaxParticipants>8</joyMaxParticipants>
     <joyKind>ColonyGolf_Golf</joyKind>
     <joyGainRate>1</joyGainRate>
     <casualInterruptible>false</casualInterruptible>

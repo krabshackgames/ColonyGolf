@@ -26,7 +26,7 @@ namespace ColonyGolf
         private const TargetIndex BallInd = TargetIndex.C;
 
         /// <summary>How many golfers may share a tee at once (a small group).</summary>
-        public const int MaxGolfersPerTee = 3;
+        public const int MaxGolfersPerTee = 8;
 
         private const int AddressTicks = 110;   // lining up a full shot (~1.8 s at 1x speed)
         private const int PuttAddressTicks = 75;
@@ -57,17 +57,74 @@ namespace ColonyGolf
         // Golf cart (v0.6): the cart this golfer is riding for the round, if any.
         private Building_GolfCart cart;
         private Building_GolfCart pendingCart;  // walking to it
+        private bool pendingIsSharedCart;       // v1.4: boarding a groupmate's cart as passenger
         public Building_GolfCart Cart => cart;
+        public Building_GolfCart PendingCart => pendingCart;
 
-        /// <summary>Reserve the nearest free cart and start walking to it. False means go to the tee on foot.</summary>
+        // v1.4: tee-time group & turn-taking state.
+        private int groupId;
+        private bool arrivedAtTee;
+        private bool isSwingingOrWatching;
+        private bool waitingForTurn;
+        private bool waitingForGroupFinish;
+
+        public Building_GolfTee CurrentTee => Tee;
+        public bool IsOccupyingHole => holeInProgress || holeDone || waitingForGroupFinish;
+        public bool ArrivedAtTee => arrivedAtTee;
+        public bool IsSwingingOrWatching => isSwingingOrWatching;
+        public bool WaitingForTurn => waitingForTurn;
+        public bool WaitingForGroupFinish => waitingForGroupFinish;
+        public bool HoleDone => holeDone;
+        public int StrokesTaken => strokesTaken;
+        public Vector3 BallPos => ballPos;
+        public Vector3 CupPos => Hole != null ? Cup : Vector3.zero;
+        private GolfGroup CurrentGroup => GolfTeeTimeComponent.For(pawn?.MapHeld)?.GroupById(groupId);
+
+        public void ReassignGroupAfterSplit()
+        {
+            if (pawn?.Map == null || Tee == null) return;
+            groupId = 0;
+            bool isCourseStart = Tee.OnCourse && Tee.CourseNumber == 1;
+            GolfGroup g = GolfTeeTimeComponent.For(pawn.Map)?.JoinOrCreateGroup(pawn, Tee, isCourseStart, IsTournament, IsVisitorRound);
+            if (g != null) groupId = g.id;
+        }
+
+        /// <summary>
+        /// Share a groupmate's cart if one has an open passenger seat, otherwise reserve the
+        /// nearest free cart and walk to it. Returns false when the golfer should head straight to the tee.
+        /// </summary>
         private bool TryStartCartTrip(Building_GolfCart skip = null)
         {
             if (cart != null || holeInProgress || !IsCourseRound || IsVisitorRound || courseHolesAtStart < 2) return false;
+
+            // v1.4: share a groupmate's cart (2 golfers per cart) before claiming another cart.
+            GolfGroup group = CurrentGroup;
+            Building_GolfCart shared = group?.FindSharedCart(pawn, pawn.Map);
+            if (shared != null && shared != skip)
+            {
+                if (shared.InUse && shared.CanJoinAsPassenger(pawn))
+                {
+                    // Driver already brought the cart out; hop in and head to the tee together.
+                    cart = shared;
+                    cart.ClaimPassenger(pawn);
+                    GolfCartUtility.StartRiding(pawn);
+                    return false;
+                }
+                if (!shared.InUse && pawn.CanReach(shared, PathEndMode.Touch, Danger.None))
+                {
+                    shared.ReservePendingPassenger(pawn);
+                    pendingCart = shared;
+                    pendingIsSharedCart = true;
+                    pawn.pather.StartPath(shared, PathEndMode.Touch);
+                    return true;
+                }
+            }
+
             // At the start of a round, any cart on the course (within 40 of any tee).
             // Between holes, only detour if one is close to the next tee.
             float range = holesPlayed == 0 ? 9999f : Building_GolfCart.MidRoundPickupRange;
             IntVec3 near = Tee != null ? Tee.Position : pawn.Position;
-            Building_GolfCart c = pendingCart;
+            Building_GolfCart c = pendingIsSharedCart ? null : pendingCart;
             if (c == null || c == skip || c.Destroyed || !c.Spawned || c.InUse
                 || !pawn.CanReserveAndReach(c, PathEndMode.Touch, Danger.None))
             {
@@ -79,17 +136,23 @@ namespace ColonyGolf
             }
             if (c == null) return false;
             pendingCart = c;
+            pendingIsSharedCart = false;
             pawn.pather.StartPath(c, PathEndMode.Touch);
             return true;
         }
 
         private void ReleasePendingCart()
         {
-            if (pendingCart != null && pawn != null && pawn.Map != null && pawn.HasReserved(pendingCart, job))
+            if (pendingCart != null)
             {
-                pawn.Map.reservationManager.Release(pendingCart, pawn, job);
+                pendingCart.ClearPendingPassenger(pawn);
+                if (pawn != null && pawn.Map != null && pawn.HasReserved(pendingCart, job))
+                {
+                    pawn.Map.reservationManager.Release(pendingCart, pawn, job);
+                }
             }
             pendingCart = null;
+            pendingIsSharedCart = false;
         }
 
         private Building_GolfTee Tee => (Building_GolfTee)job.GetTarget(TeeInd).Thing;
@@ -136,6 +199,9 @@ namespace ColonyGolf
             Scribe_Values.Look(ref doglegLeg, "doglegLeg", 0);
             Scribe_References.Look(ref cart, "cart");
             Scribe_References.Look(ref pendingCart, "pendingCart");
+            Scribe_Values.Look(ref groupId, "groupId", 0);
+            Scribe_Values.Look(ref arrivedAtTee, "arrivedAtTee", false);
+            Scribe_Values.Look(ref waitingForGroupFinish, "waitingForGroupFinish", false);
 
             if (Scribe.mode == LoadSaveMode.PostLoadInit && strokesPlanned > 0 && !holeInProgress)
             {
@@ -167,9 +233,21 @@ namespace ColonyGolf
                 : IsCourseRound && currentHoleNumber > 0
                     ? $"playing golf: hole {currentHoleNumber} of {courseHolesAtStart}"
                     : "playing golf";
-            if (holeInProgress && par > 0)
+            if (arrivedAtTee && !holeInProgress && !holeDone)
+            {
+                GolfGroup g = CurrentGroup;
+                bool waitingSlot = g != null && g.state == GolfGroupState.WaitingForTeeTime
+                    && Find.TickManager.TicksGame < g.teeTimeTick;
+                report += waitingSlot ? " (waiting for tee time)" : " (waiting for hole to clear)";
+            }
+            else if (waitingForGroupFinish)
+            {
+                report += " (waiting for group)";
+            }
+            else if (holeInProgress && par > 0)
             {
                 report += strokesTaken > 0 ? $" (par {par}, {strokesTaken} so far)" : $" (par {par})";
+                if (waitingForTurn) report += ", waiting for turn";
             }
             return report + ".";
         }
@@ -213,6 +291,12 @@ namespace ColonyGolf
                     courseLayout = course?.LayoutSignature(tees);
                     firstHoleNumber = Tee.CourseNumber;
                 }
+                if (groupId == 0 && Tee != null && (IsCourseRound || (IsGuestRound && Tee.OnCourse) || (IsVisitorRound && Tee.OnCourse)))
+                {
+                    bool isCourseStart = Tee.OnCourse && Tee.CourseNumber == 1;
+                    GolfGroup g = GolfTeeTimeComponent.For(pawn.Map)?.JoinOrCreateGroup(pawn, Tee, isCourseStart, IsTournament, IsVisitorRound);
+                    if (g != null) groupId = g.id;
+                }
             };
             setupRound.defaultCompleteMode = ToilCompleteMode.Instant;
             yield return setupRound;
@@ -229,7 +313,28 @@ namespace ColonyGolf
             };
             gotoCart.tickIntervalAction = delta =>
             {
-                if (pendingCart != null && !pendingCart.Destroyed && pendingCart.Spawned && !pendingCart.InUse) return;
+                if (pendingIsSharedCart)
+                {
+                    if (pendingCart != null && !pendingCart.Destroyed && pendingCart.Spawned)
+                    {
+                        if (pendingCart.InUse && pendingCart.CanJoinAsPassenger(pawn))
+                        {
+                            // Driver already picked it up — hop in now and head straight to the tee.
+                            cart = pendingCart;
+                            cart.ClaimPassenger(pawn);
+                            pendingCart = null;
+                            pendingIsSharedCart = false;
+                            GolfCartUtility.StartRiding(pawn);
+                            JumpToToil(gotoTee);
+                            return;
+                        }
+                        if (!pendingCart.InUse) return;
+                    }
+                }
+                else if (pendingCart != null && !pendingCart.Destroyed && pendingCart.Spawned && !pendingCart.InUse)
+                {
+                    return;
+                }
                 // This cart was claimed, despawned or lost. Try the next nearest one.
                 Building_GolfCart skip = pendingCart;
                 ReleasePendingCart();
@@ -242,8 +347,27 @@ namespace ColonyGolf
             boardCart.initAction = () =>
             {
                 Building_GolfCart c = pendingCart;
+                bool shared = pendingIsSharedCart;
                 pendingCart = null;
-                if (c == null || c.Destroyed || !c.Spawned || c.InUse) return;
+                pendingIsSharedCart = false;
+                if (c == null || c.Destroyed || !c.Spawned) return;
+                if (shared)
+                {
+                    if (c.InUse)
+                    {
+                        if (!c.CanJoinAsPassenger(pawn)) { c.ClearPendingPassenger(pawn); return; }
+                        cart = c;
+                        cart.ClaimPassenger(pawn);
+                    }
+                    else
+                    {
+                        cart = c;
+                        cart.Claim(pawn);
+                    }
+                    GolfCartUtility.StartRiding(pawn);
+                    return;
+                }
+                if (c.InUse) return;
                 cart = c;
                 cart.Claim(pawn);
                 GolfCartUtility.StartRiding(pawn);
@@ -259,6 +383,38 @@ namespace ColonyGolf
             gotoTee.AddPreTickIntervalAction(JoyTick);
             yield return gotoTee;
 
+            // 1b. v1.4: wait at the tee for tee time, groupmates, and the hole ahead to clear.
+            Toil waitAtTee = ToilMaker.MakeToil("WaitGolfTeeTime");
+            waitAtTee.initAction = () =>
+            {
+                arrivedAtTee = true;
+                CurrentGroup?.NotifyArrivedAt(Tee);
+            };
+            waitAtTee.tickIntervalAction = delta =>
+            {
+                pawn.rotationTracker.FaceCell(Hole.Position);
+                JoyTick(delta);
+                GolfTeeTimeComponent tt = GolfTeeTimeComponent.For(pawn.Map);
+                GolfGroup g = CurrentGroup;
+                bool ready = tt == null
+                    || (g != null ? tt.CanGroupTeeOff(g, Tee) : tt.IsHoleClearFor(Tee, pawn, null));
+                if (ready)
+                {
+                    ReadyForNextToil();
+                    return;
+                }
+                // Don't starve or ignore schedule changes while waiting in the Hole 1 queue.
+                if (holesPlayed == 0 && IsCourseRound && !IsTournament && !IsMatch
+                    && Find.TickManager.TicksGame % 60 == 0 && StopReason(Tee) != null)
+                {
+                    roundOver = true;
+                    EndJobWith(JobCondition.Succeeded);
+                }
+            };
+            waitAtTee.handlingFacing = true;
+            waitAtTee.defaultCompleteMode = ToilCompleteMode.Never;
+            yield return waitAtTee;
+
             // 2. Start the hole: set par and tee up the ball.
             Toil startHole = ToilMaker.MakeToil("StartGolfHole");
             startHole.initAction = () =>
@@ -269,17 +425,46 @@ namespace ColonyGolf
                 doglegLeg = 0;
                 holeInProgress = true;
                 holeDone = false;
+                waitingForGroupFinish = false;
                 ballPos = RestPosFrom(pawn.Position, Cup);
                 job.SetTarget(BallInd, pawn.Position);
                 GolfBallRenderer.For(pawn.Map)?.PlaceBall(pawn, ballPos);
+                CurrentGroup?.NotifyShotActivity();
             };
             startHole.defaultCompleteMode = ToilCompleteMode.Instant;
             yield return startHole;
+
+            // 2b. v1.4: wait for our turn in the group (one shot at a time, furthest from the hole first).
+            Toil waitTurn = ToilMaker.MakeToil("WaitGolfTurn");
+            waitTurn.initAction = () =>
+            {
+                waitingForTurn = true;
+                EnsureBallVisible();
+            };
+            waitTurn.tickIntervalAction = delta =>
+            {
+                JoyTick(delta);
+                GolfGroup g = CurrentGroup;
+                if (g == null || g.IsMyTurn(pawn, Tee, pawn.Map))
+                {
+                    waitingForTurn = false;
+                    ReadyForNextToil();
+                    return;
+                }
+                Pawn shooter = g.ActiveShooter();
+                pawn.rotationTracker.FaceCell(shooter != null && shooter != pawn ? shooter.Position : Hole.Position);
+            };
+            waitTurn.handlingFacing = true;
+            waitTurn.defaultCompleteMode = ToilCompleteMode.Never;
+            yield return waitTurn;
 
             // 3. Address the ball: face the hole and line up the shot.
             Toil address = ToilMaker.MakeToil("GolfAddress");
             address.initAction = () =>
             {
+                isSwingingOrWatching = true;
+                waitingForTurn = false;
+                CurrentGroup?.NotifyShotActivity();
                 EnsureBallVisible();
                 bool putt = strokesTaken > 0 && (ballPos - Cup).MagnitudeHorizontal() <= GolfUtility.PuttDistance;
                 ticksLeftThisToil = putt ? PuttAddressTicks : AddressTicks;
@@ -306,19 +491,62 @@ namespace ColonyGolf
             {
                 pawn.rotationTracker.FaceCell(job.GetTarget(BallInd).Cell);
                 JoyTick(delta);
-                if (Find.TickManager.TicksGame >= ballMovingUntil) ReadyForNextToil();
+                if (Find.TickManager.TicksGame >= ballMovingUntil)
+                {
+                    isSwingingOrWatching = false;
+                    CurrentGroup?.NotifyShotActivity();
+                    ReadyForNextToil();
+                }
             };
             watch.handlingFacing = true;
             watch.defaultCompleteMode = ToilCompleteMode.Never;
             yield return watch;
+
+            // 5b. v1.4: after teeing off, wait until everyone in the group has teed off so we walk down the fairway together.
+            Toil waitTeeOff = ToilMaker.MakeToil("WaitGroupTeeOff");
+            waitTeeOff.tickIntervalAction = delta =>
+            {
+                JoyTick(delta);
+                GolfGroup g = CurrentGroup;
+                if (strokesTaken != 1 || holeDone || g == null || g.CanLeaveTee(Tee, pawn.Map))
+                {
+                    ReadyForNextToil();
+                    return;
+                }
+                Pawn shooter = g.ActiveShooter();
+                pawn.rotationTracker.FaceCell(shooter != null && shooter != pawn ? shooter.Position : Hole.Position);
+            };
+            waitTeeOff.handlingFacing = true;
+            waitTeeOff.defaultCompleteMode = ToilCompleteMode.Never;
+            yield return waitTeeOff;
 
             // 6. Walk to the ball (or, after holing out, to the cup to fetch it).
             resumeHole = Toils_Goto.GotoCell(BallInd, PathEndMode.OnCell);
             resumeHole.AddPreTickIntervalAction(JoyTick);
             yield return resumeHole;
 
-            // 7. Not in yet? Address the ball again.
-            yield return Toils_Jump.JumpIf(address, () => !holeDone);
+            // 7. Not in yet? Wait for our turn and address the ball again.
+            yield return Toils_Jump.JumpIf(waitTurn, () => !holeDone);
+
+            // 7b. v1.4: wait by the green until the rest of our group finishes the hole so we move to the next tee together.
+            Toil waitGroupFinish = ToilMaker.MakeToil("WaitGroupFinishHole");
+            waitGroupFinish.initAction = () => { waitingForGroupFinish = true; };
+            waitGroupFinish.tickIntervalAction = delta =>
+            {
+                JoyTick(delta);
+                GolfGroup g = CurrentGroup;
+                if (g == null || g.CanAdvanceFromHole(Tee, pawn.Map))
+                {
+                    waitingForGroupFinish = false;
+                    ReadyForNextToil();
+                    return;
+                }
+                Pawn shooter = g.ActiveShooter();
+                pawn.rotationTracker.FaceCell(shooter != null && shooter != pawn ? shooter.Position : Hole.Position);
+            };
+            waitGroupFinish.handlingFacing = true;
+            waitGroupFinish.defaultCompleteMode = ToilCompleteMode.Never;
+            yield return waitGroupFinish;
 
             // 8. Hole finished. On a course, move on to the next hole if it makes sense.
             Toil nextHole = ToilMaker.MakeToil("GolfNextHole");
@@ -580,6 +808,10 @@ namespace ColonyGolf
             int finishedNumber = currentHoleNumber;
             strokesTaken = 0;
             holeDone = false;
+            arrivedAtTee = false;
+            waitingForGroupFinish = false;
+            isSwingingOrWatching = false;
+            waitingForTurn = false;
 
             if (IsGuestRound)
             {
@@ -662,11 +894,12 @@ namespace ColonyGolf
             if (!pawn.Reserve(next, job, MaxGolfersPerTee, 0, null, errorOnFailed: false))
             {
                 roundOver = true;
-                StopMessage($"hole {next.CourseNumber} is full (3 golfers already there)");
+                StopMessage($"hole {next.CourseNumber} is full ({MaxGolfersPerTee} golfers already there)");
                 return;
             }
             job.SetTarget(TeeInd, next);
             job.SetTarget(HoleInd, next.LinkedHole);
+            CurrentGroup?.NotifyAdvancingTo(next);
             continueRound = true;
         }
 
@@ -693,6 +926,7 @@ namespace ColonyGolf
             if (!pawn.Reserve(next, job, MaxGolfersPerTee, 0, null, errorOnFailed: false)) return;
             job.SetTarget(TeeInd, next);
             job.SetTarget(HoleInd, next.LinkedHole);
+            CurrentGroup?.NotifyAdvancingTo(next);
             roundOver = false;
             continueRound = true;
         }
@@ -717,6 +951,7 @@ namespace ColonyGolf
             if (!pawn.Reserve(next, job, MaxGolfersPerTee, 0, null, errorOnFailed: false)) return;
             job.SetTarget(TeeInd, next);
             job.SetTarget(HoleInd, next.LinkedHole);
+            CurrentGroup?.NotifyAdvancingTo(next);
             roundOver = false;
             continueRound = true;
         }
@@ -745,6 +980,7 @@ namespace ColonyGolf
             }
             job.SetTarget(TeeInd, next);
             job.SetTarget(HoleInd, next.LinkedHole);
+            CurrentGroup?.NotifyAdvancingTo(next);
             continueRound = true;
         }
 
@@ -843,13 +1079,18 @@ namespace ColonyGolf
             {
                 Visitors?.Notify_MatchColonistDone(pawn);
             }
+            isSwingingOrWatching = false;
+            waitingForTurn = false;
+            waitingForGroupFinish = false;
+            arrivedAtTee = false;
             if (cart != null)
             {
-                cart.Release();
+                cart.Release(pawn);
                 cart = null;
             }
             ReleasePendingCart();
             GolfCartUtility.StopRiding(pawn);
+            GolfTeeTimeComponent.For(pawn.MapHeld)?.RemovePawn(pawn);
             // A course round that was cut off by something else (drafted, an alarm,
             // a mental break, the tee being removed...) still gets a clear message.
             if (IsTournament)

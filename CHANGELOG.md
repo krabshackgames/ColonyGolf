@@ -1,5 +1,14 @@
 # Colony Golf changelog
 
+## v1.4.0
+- Tee times and groups: golfers play in groups of up to 4 by default (adjustable from 1 to 6), with tee times 1 RimWorld hour apart by default (adjustable from 0.5 to 2 hours).
+- Group etiquette: groups take turns, with tee shots first and then the golfer furthest from the hole, travel together, and wait for the hole ahead to clear before teeing off.
+- Shared carts: up to 2 golfers in the same group share a golf cart.
+- Stray ball hits: flying golf balls can occasionally give a bystander, or a different golfer standing near where it lands, a minor bruise, but never the golfer who hit the shot. Putts, shots caught by nets, and balls that finish in the cup never hit anyone. This can be turned off in Mod Settings.
+- Golf club self-defense: colonists wearing a golf club set can swing a club in melee without replacing their held weapon. It's their main attack when they have no other weapon; each swing shows the club in the golfer's hand, and the combat log names the golf club.
+- New Mod Settings: "Max group size", "Tee time spacing", and "Stray golf balls can hit bystanders".
+- Existing saves from v1.3 still work.
+
 ## v1.3.0
 - The golf scoreboard and golf bag rack can now be built from wood, metal or stone.
 - Golf holes have a new "Practice only" button. Practice-only holes are left out of the course, and colonists and guests use them for putting practice, so you can build a practice putting green with several holes.

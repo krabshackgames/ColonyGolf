@@ -9,10 +9,11 @@ namespace ColonyGolf
 {
     /// <summary>
     /// A golf cart parked near the course. A golfer starting a course round walks to
-    /// a free cart nearby and rides it for the rest of the round: a "riding a golf
-    /// cart" hediff speeds them up, and the cart is drawn under them while they move
-    /// and parked beside them while they play a shot. The parked building shows an
-    /// empty bay until the round ends and the cart returns.
+    /// a free cart nearby and rides it for the rest of the round (up to 2 golfers in
+    /// the same group can share one cart): a "riding a golf cart" hediff speeds them up,
+    /// and the cart is drawn under them while they move and parked beside them while they
+    /// play a shot. The parked building shows an empty bay until the round ends and the
+    /// cart returns.
     /// </summary>
     public class Building_GolfCart : Building
     {
@@ -20,30 +21,110 @@ namespace ColonyGolf
         public const float PickupRange = 40f;
         /// <summary>Between holes, a golfer without a cart will only detour this far to grab one.</summary>
         public const float MidRoundPickupRange = 20f;
+        /// <summary>Maximum golfers who can share one golf cart.</summary>
+        public const int MaxRiders = 2;
 
         private Pawn rider;
+        private Pawn passenger;
+        // Runtime-only: tracks a groupmate walking to share this cart before boarding.
+        private Pawn pendingPassenger;
 
         public Pawn Rider => rider;
-        public bool InUse => rider != null;
+        public Pawn Passenger => passenger;
+        public bool InUse => rider != null || passenger != null;
+        public bool HasPassengerSlot => rider != null && passenger == null;
+
+        public bool IsRider(Pawn p) => p != null && (rider == p || passenger == p);
 
         public bool Available(Pawn p) =>
             !InUse && Spawned && !this.IsForbidden(p) && !this.IsBurning()
             && p.CanReserveAndReach(this, PathEndMode.Touch, Danger.None);
 
+        /// <summary>True if <paramref name="p"/> can hop in as the second rider on an already-claimed cart.</summary>
+        public bool CanJoinAsPassenger(Pawn p) =>
+            p != null && Spawned && !Destroyed && !this.IsForbidden(p) && !this.IsBurning()
+            && rider != null && rider != p && passenger == null
+            && (pendingPassenger == null || pendingPassenger == p);
+
+        /// <summary>True if <paramref name="p"/> can reserve the passenger seat while <paramref name="driver"/> walks to the cart.</summary>
+        public bool CanReservePassengerSlot(Pawn p, Pawn driver) =>
+            p != null && driver != null && p != driver && Spawned && !Destroyed
+            && !this.IsForbidden(p) && !this.IsBurning()
+            && passenger == null && (rider == null || rider == driver)
+            && (pendingPassenger == null || pendingPassenger == p);
+
+        public void ReservePendingPassenger(Pawn p)
+        {
+            pendingPassenger = p;
+        }
+
+        public void ClearPendingPassenger(Pawn p)
+        {
+            if (pendingPassenger == p) pendingPassenger = null;
+        }
+
         public void Claim(Pawn p)
         {
-            rider = p;
-            if (Spawned)
+            if (p == null) return;
+            if (rider == null || rider == p)
             {
-                DirtyMapMesh(Map);
-                GolfDefOf.ColonyGolf_CartStart?.PlayOneShot(new TargetInfo(Position, Map));
+                rider = p;
+                if (pendingPassenger == p) pendingPassenger = null;
+                if (Spawned)
+                {
+                    DirtyMapMesh(Map);
+                    GolfDefOf.ColonyGolf_CartStart?.PlayOneShot(new TargetInfo(Position, Map));
+                }
             }
+            else if (passenger == null || passenger == p)
+            {
+                ClaimPassenger(p);
+            }
+        }
+
+        public void ClaimPassenger(Pawn p)
+        {
+            if (p == null || rider == p) return;
+            if (rider == null)
+            {
+                Claim(p);
+                return;
+            }
+            passenger = p;
+            if (pendingPassenger == p) pendingPassenger = null;
+            if (Spawned) DirtyMapMesh(Map);
+        }
+
+        /// <summary>Releases one rider. If the driver leaves while a passenger remains, the passenger takes the wheel.</summary>
+        public void Release(Pawn p)
+        {
+            if (p == null)
+            {
+                Release();
+                return;
+            }
+            if (pendingPassenger == p) pendingPassenger = null;
+            bool changed = false;
+            if (passenger == p)
+            {
+                passenger = null;
+                changed = true;
+            }
+            else if (rider == p)
+            {
+                rider = passenger;
+                passenger = null;
+                changed = true;
+            }
+            if (changed && Spawned) DirtyMapMesh(Map);
         }
 
         public void Release()
         {
-            if (rider == null) return;
+            if (rider == null && passenger == null && pendingPassenger == null) return;
             rider = null;
+            passenger = null;
+            pendingPassenger = null;
             if (Spawned) DirtyMapMesh(Map);
         }
 
@@ -53,29 +134,43 @@ namespace ColonyGolf
             else base.Print(layer);
         }
 
+        private bool IsValidRider(Pawn p) =>
+            p != null && !p.Dead && p.Spawned && p.Map == Map
+            && p.jobs?.curDriver is JobDriver_PlayGolf d && d.Cart == this;
+
         public override void TickRare()
         {
             base.TickRare();
-            // Safety net: the cart comes back if its rider stopped golfing for any reason.
-            if (rider != null && (rider.Dead || !rider.Spawned || rider.Map != Map
-                || !(rider.jobs?.curDriver is JobDriver_PlayGolf d) || d.Cart != this))
+            // Safety net: release any rider who stopped golfing for any reason.
+            if (passenger != null && !IsValidRider(passenger)) Release(passenger);
+            if (rider != null && !IsValidRider(rider)) Release(rider);
+            if (pendingPassenger != null && (pendingPassenger.Dead || !pendingPassenger.Spawned || pendingPassenger.Map != Map
+                || !(pendingPassenger.jobs?.curDriver is JobDriver_PlayGolf pd) || (pd.PendingCart != this && pd.Cart != this)))
             {
-                Release();
+                pendingPassenger = null;
             }
         }
 
         public override string GetInspectString()
         {
             string b = base.GetInspectString();
-            string s = InUse
-                ? $"Out on the course with {rider.LabelShortCap}."
-                : GolfCartUtility.IdleReason(this);
+            string s;
+            if (rider != null && passenger != null)
+                s = $"Out on the course with {rider.LabelShortCap} and {passenger.LabelShortCap} (sharing a cart).";
+            else if (rider != null)
+                s = $"Out on the course with {rider.LabelShortCap}.";
+            else if (passenger != null)
+                s = $"Out on the course with {passenger.LabelShortCap}.";
+            else
+                s = GolfCartUtility.IdleReason(this);
             return b.NullOrEmpty() ? s : b + "\n" + s;
         }
 
         public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
         {
             rider = null;
+            passenger = null;
+            pendingPassenger = null;
             base.DeSpawn(mode);
         }
 
@@ -83,6 +178,7 @@ namespace ColonyGolf
         {
             base.ExposeData();
             Scribe_References.Look(ref rider, "rider");
+            Scribe_References.Look(ref passenger, "passenger");
         }
     }
 
@@ -111,12 +207,12 @@ namespace ColonyGolf
             if (cart.IsForbidden(Faction.OfPlayer)) return "Forbidden. Unforbid it and golfers will use it.";
             List<Building_GolfTee> tees = GolfCourseComponent.For(cart.Map)?.CourseTees();
             if (tees == null || tees.Count == 0)
-                return $"Parked. Number a course of 2 or more holes nearby and golfers will ride it between holes ({speed}).";
+                return $"Parked. Number a course of 2 or more holes nearby and golfers will ride it between holes ({speed}, up to 2 per cart).";
             if (tees.Count < 2)
                 return "Parked. Golfers only ride a cart on a course of 2 or more holes.";
             if (!NearCourse(cart))
                 return $"Parked too far from the course (more than {Building_GolfCart.PickupRange:0} cells from every course tee). Move it closer and golfers will pick it up.";
-            return $"Parked and ready. Golfers starting or continuing a course round ride it between holes ({speed}).";
+            return $"Parked and ready. Up to 2 golfers in a group share it between holes ({speed}).";
         }
 
         /// <summary>
@@ -172,7 +268,10 @@ namespace ColonyGolf
             || !(pawn.jobs?.curDriver is JobDriver_PlayGolf d) || d.Cart == null;
     }
 
-    /// <summary>Draws the carts golfers are riding: under them while moving, parked beside them otherwise.</summary>
+    /// <summary>
+    /// Draws the carts golfers are riding: under them while moving, parked beside them otherwise.
+    /// Shared carts (2 golfers) are drawn once so there is never a duplicate cart graphic.
+    /// </summary>
     public class GolfCartRenderer : MapComponent
     {
         private class Parked
@@ -181,7 +280,8 @@ namespace ColonyGolf
             public Rot4 rot;
         }
 
-        private readonly Dictionary<Pawn, Parked> parked = new Dictionary<Pawn, Parked>();
+        private readonly Dictionary<Building_GolfCart, Parked> parked = new Dictionary<Building_GolfCart, Parked>();
+        private readonly HashSet<Building_GolfCart> drawn = new HashSet<Building_GolfCart>();
 
         public GolfCartRenderer(Map map) : base(map) { }
 
@@ -196,36 +296,45 @@ namespace ColonyGolf
             }
             if (parked.Count > 0 && Time.frameCount % 300 == 0)
             {
-                List<Pawn> gone = null;
-                foreach (Pawn k in parked.Keys)
-                    if (k == null || !k.Spawned || k.Map != map) (gone ?? (gone = new List<Pawn>())).Add(k);
-                if (gone != null) foreach (Pawn k in gone) parked.Remove(k);
+                List<Building_GolfCart> gone = null;
+                foreach (Building_GolfCart k in parked.Keys)
+                    if (k == null || k.Destroyed || !k.Spawned || !k.InUse) (gone ?? (gone = new List<Building_GolfCart>())).Add(k);
+                if (gone != null) foreach (Building_GolfCart k in gone) parked.Remove(k);
             }
+            drawn.Clear();
             Graphic g = GolfDefOf.ColonyGolf_GolfCart.graphic;
             IReadOnlyList<Pawn> pawns = map.mapPawns.AllPawnsSpawned;
             for (int i = 0; i < pawns.Count; i++)
             {
                 Pawn p = pawns[i];
-                if (!GolfCartUtility.IsRiding(p))
+                if (!GolfCartUtility.IsRiding(p)) continue;
+                if (!(p.jobs?.curDriver is JobDriver_PlayGolf d) || d.Cart == null) continue;
+                Building_GolfCart cart = d.Cart;
+                if (!drawn.Add(cart)) continue; // already drawn for this cart this frame
+
+                // Draw relative to the driver (or passenger if driver isn't spawned).
+                Pawn driver = cart.Rider != null && cart.Rider.Spawned && cart.Rider.Map == map ? cart.Rider : p;
+                Pawn pass = cart.Passenger != null && cart.Passenger != driver && cart.Passenger.Spawned && cart.Passenger.Map == map
+                    ? cart.Passenger : null;
+
+                bool driverMoving = driver.pather != null && driver.pather.Moving;
+                bool passMoving = pass != null && pass.pather != null && pass.pather.Moving;
+                bool pairClose = pass != null && (driver.DrawPos - pass.DrawPos).MagnitudeHorizontal() <= 2.5f;
+
+                if (driverMoving || !parked.TryGetValue(cart, out Parked spot))
                 {
-                    if (parked.Count > 0) parked.Remove(p);
-                    continue;
-                }
-                bool moving = p.pather != null && p.pather.Moving;
-                if (moving || !parked.TryGetValue(p, out Parked spot))
-                {
-                    // Riding: the cart sits under the golfer. Remember where it would park:
-                    // one cell to the side of where they stop.
-                    Rot4 rot = p.Rotation;
+                    Rot4 rot = driver.Rotation;
+                    Vector3 anchor = (driverMoving && passMoving && pairClose)
+                        ? (driver.DrawPos + pass.DrawPos) * 0.5f
+                        : driver.DrawPos;
                     Vector3 side = rot.Rotated(RotationDirection.Clockwise).FacingCell.ToVector3() * 0.85f;
-                    spot = new Parked { pos = p.DrawPos + side, rot = rot };
-                    if (moving)
+                    spot = new Parked { pos = anchor + side, rot = rot };
+                    parked[cart] = spot;
+                    if (driverMoving)
                     {
-                        parked[p] = spot;
-                        Draw(g, p.DrawPos + new Vector3(0f, 0f, -0.15f), rot, p.DrawPos.y - 0.02f);
+                        Draw(g, anchor + new Vector3(0f, 0f, -0.15f), rot, driver.DrawPos.y - 0.02f);
                         continue;
                     }
-                    parked[p] = spot;
                 }
                 Draw(g, spot.pos, spot.rot, AltitudeLayer.ItemImportant.AltitudeFor());
             }

@@ -44,6 +44,8 @@ namespace ColonyGolf
             public bool netHit;           // caught by a tall driving-range net
             public bool barrierAnnounced;
             public Vector3 windDrift;     // how far the wind bent the flight (curves the arc)
+            public bool canHitBystander;  // v1.4: flying shot not caught by a net
+            public bool hitChecked;
         }
 
         private readonly Dictionary<Pawn, Ball> balls = new Dictionary<Pawn, Ball>();
@@ -100,6 +102,7 @@ namespace ColonyGolf
                 wallBounce = wallBounce && !putt,
                 netHit = netHit && !putt,
                 windDrift = putt ? Vector3.zero : new Vector3(windDrift.x, 0f, windDrift.z),
+                canHitBystander = !putt && !netHit && finish != BallFinish.Cup,
             };
             return flightTicks + rollTicks;
         }
@@ -165,6 +168,11 @@ namespace ColonyGolf
                             FleckMaker.ThrowDustPuffThick(b.landing + new Vector3(0f, 0f, 0.35f), map, 0.65f, new Color(0.75f, 0.72f, 0.66f));
                         }
                     }
+                }
+                if (b.canHitBystander && !b.hitChecked && Elapsed(b) >= b.flightTicks)
+                {
+                    b.hitChecked = true;
+                    GolfBallHazard.CheckLandingHit(map, kv.Key, b.landing);
                 }
                 if (!b.announced && (b.finish != BallFinish.None || !b.text.NullOrEmpty()) && Done(b))
                 {
