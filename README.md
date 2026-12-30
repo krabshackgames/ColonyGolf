@@ -8,6 +8,21 @@ A [RimWorld](https://rimworldgame.com/) mod by **Krab Shack Games**. Your coloni
 
 Works with RimWorld **1.6** and **1.7**. No other mods or DLC are required, and it is safe to add to an existing save. Hospitality and Hotels and Recreation are optional: if you use either, their guests can play your course (see below).
 
+## What's new in v1.4
+
+- **Tee times and groups:** golfers play in groups of up to 4 by default (adjustable from 1 to 6), with tee times 1 RimWorld hour apart by default (adjustable from 0.5 to 2 hours). Groups take turns, with tee shots first and then the golfer furthest from the hole, travel together, and wait for the hole ahead to clear before teeing off.
+- **Shared carts:** up to 2 golfers in the same group share a golf cart.
+- **Stray ball hits:** flying golf balls can occasionally bruise a bystander or another golfer near the landing spot, but never the golfer who hit the shot. Can be turned off in Mod Settings.
+- **Golf club self-defense:** colonists wearing a golf club set can swing a club in melee without replacing their held weapon. It's their main attack when they have no other weapon, each swing shows the club in the golfer's hand, and the combat log names the golf club.
+- **New Mod Settings:** "Max group size", "Tee time spacing", and "Stray golf balls can hit bystanders". Existing saves from v1.3 still work.
+
+## What's new in v1.3
+
+- **Buildable from wood, metal or stone:** the golf scoreboard and golf bag rack.
+- **"Practice only" holes:** leave holes out of the course so colonists and guests can use them for putting practice.
+- **Roofs stop golf balls:** balls bounce off roofed walls and roof edges, still clear unroofed outdoor walls, and shoot cleanly out from covered tee boxes.
+- **New Golf Net Post** (Architect > Golf): place two posts in a straight line up to 6 tiles apart to stretch a tall safety net that catches stray drives.
+
 ## What's new in v1.2
 
 - **Fixed a red error** in the log from golf tree and hedge planting (reported with Smarter Construction installed).
@@ -25,15 +40,19 @@ This is a soft add-on: neither mod is required, there is no load order to set, a
 ## Features
 
 - **Build a course.** Place tees and holes from Architect > Golf, then paint tee boxes, fairways, rough, putting greens, bunkers, and water hazards. Every shot is played from where the ball actually lies. Number up to nine holes and your colonists will play a full round.
+- **Tee times and groups.** Golfers play in groups of up to 4 by default (adjustable from 1 to 6), teeing off 1 RimWorld hour apart by default (adjustable from 0.5 to 2 hours). They play in turn and travel together between holes.
+- **Shared carts.** Golfers ride carts between holes, and up to 2 golfers in the same group share a cart.
+- **Stray ball hits.** A flying golf ball can occasionally give a minor bruise to a bystander or another golfer near where it lands. The golfer who hit the shot is never hit. Putts, shots caught by nets, and balls that finish in the cup never hit anyone. Turn this off in Mod Settings if you prefer a safer course.
+- **Golf club self-defense.** Colonists wearing a golf club set can swing a club in melee without replacing their held weapon. The club is their main attack when they have no other weapon.
 - **Golf level and XP.** Every colonist has a golf level from 0 to 20 that grows as they play. This is the mod's own progression, not a new vanilla skill, so it stays compatible with other mods.
 - **Feel and aim matter.** Manipulation drives distance and putting (a pawn needs enough Manipulation to play). Sight drives aim.
 - **Visiting golfers.** Now and then, golfers from a friendly or neutral faction walk in to play your course. They can borrow clubs from a golf bag rack, and when they leave they pay a silver green fee and you gain goodwill. Better courses bring them more often.
 - **Guests from other mods (optional).** With [Hospitality](https://steamcommunity.com/sharedfiles/filedetails/?id=3509486825) or [Hotels and Recreation](https://steamcommunity.com/sharedfiles/filedetails/?id=3814336747) installed, their guests can pick golf for recreation, play inside their guest or hotel area, pay a small green fee and appear on the scorecard as guests. Detected at run time: no Harmony patches, no hard dependency, no load order. This was written against both mods' public code and has not yet been tested in game with them, so reports are welcome.
 - **Challenge matches.** Send your best golfer to challenge a visitor for bragging rights.
 - **Scorecard.** Follow live visitor rounds and past tournaments on a hole-by-hole scorecard.
-- **Settings.** Turn visiting golfers or guest golf off, or tune how often visitors come and how much they pay, under Options > Mod settings > Colony Golf.
+- **Settings.** Turn visiting golfers, guest golf, or stray ball hits on or off, and adjust how often visitors come, how much they pay, group size, and tee time spacing under Options > Mod settings > Colony Golf.
 
-The full mod also includes golf club sets, carts, tournaments and seasonal majors, weather and wind, a clubhouse, course pieces, and plenty of on-course personality. See [CHANGELOG.md](CHANGELOG.md) for the complete history.
+The full mod also includes tournaments and seasonal majors, weather and wind, a clubhouse, course pieces, and plenty of on-course personality. See [CHANGELOG.md](CHANGELOG.md) for the complete history.
 
 ## Install
 

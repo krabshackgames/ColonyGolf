@@ -23,8 +23,10 @@ Features:
 - Mood boosts for good holes and full rounds, a letter for a hole in one, hole and course records, best rounds, and a colony golf leaderboard.
 - If a colonist stops a round early, a message tells you why.
 - Golf tournaments: hold one from a course tee or the leaderboard (or let the colony organize one now and then). Colonists take turns playing a full round in pairs, with a live scoreboard, pauses for raids and nightfall, and a results letter. The winner gets an engraved trophy to display and a big mood boost; players and spectators get smaller ones.
-- Golf club sets: craft them at a crafting spot or smithy. Better quality hits farther and straighter and putts better; colonists without a set play with improvised clubs. Masterwork and legendary sets are a joy to swing. Worn in their own slot, so they never replace other gear.
-- Golf carts: golfers starting a course round nearby ride a cart between holes, 60% faster. Several carts can be in use at once.
+- Golf club sets: craft them at a crafting spot or smithy. Better quality hits farther and straighter and putts better; colonists without a set play with improvised clubs. Masterwork and legendary sets are a joy to swing. Worn in their own slot, so they never replace other gear. Wearers can swing a club in melee for self-defense without replacing their held weapon; it's their main attack when they have no other weapon.
+- Tee times and groups: golfers play in groups of up to 4 by default (adjustable from 1 to 6), with tee times 1 RimWorld hour apart by default (adjustable from 0.5 to 2 hours). Groups take turns and travel together.
+- Golf carts: golfers starting a course round nearby ride a cart between holes, 60% faster. Up to 2 golfers in the same group share a cart, and several carts can be in use at once.
+- Stray ball hits: flying golf balls can occasionally give a bystander, or a different golfer standing near where it lands, a minor bruise, but never the golfer who hit the shot. This can be turned off in Mod Settings.
 - Tournament History: a proper window of every past tournament, with a color-coded hole-by-hole scorecard.
 - Course pieces: trees and hedges knock down low shots (golfers aim around them), dogleg corners bend holes, plus yardage markers, ball washers and hedges.
 - Clubhouse: a golf scoreboard or golf bag rack makes a room a clubhouse (trophies make it nicer), where golfers relax after a round for a mood boost.
@@ -38,5 +40,5 @@ Golf level is tracked by the mod itself (not as a new vanilla skill), so it is s
 
 Sound effects are original and CC0 (see LICENSE-Sounds.txt).
 
-Version 1.4. Works with RimWorld 1.6 and 1.7, and no other mods or DLC are needed (Hospitality and Hotels and Recreation are optional). Safe to add to a save that is already running. Options > Mod settings > Colony Golf has the visiting golfers and guest settings. Bug reports and ideas are welcome on the Workshop page.</description>
+Version 1.4. Works with RimWorld 1.6 and 1.7, and no other mods or DLC are needed (Hospitality and Hotels and Recreation are optional). Safe to add to a save that is already running. Options > Mod settings > Colony Golf has the visiting golfers, course and tee time, and guest settings. Bug reports and ideas are welcome on the Workshop page.</description>
 </ModMetaData>

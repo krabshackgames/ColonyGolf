@@ -10,20 +10,15 @@
 [b]Build a real course[/b]
 [list]
 [*] Golf tee and golf hole buildings. A tee links to the nearest hole, or pick one yourself. Par 3, 4 or 5 is set by distance.
-[*] Number up to 9 tees as course holes and colonists play the whole course in order as a round. Unnumbered tees stay as practice holes.
-[*] Paint tee boxes, fairways, rough, putting greens, bunkers and water hazards. Every shot is played from where the ball really lies: fairways roll out, rough eats distance, bunkers are hard to escape, water costs a penalty stroke and a drop, and greens make putts easier.
+[*] Number up to 9 tees, and colonists play them in order as a round. Unnumbered tees stay as practice holes.
+[*] Paint tee boxes, fairways, rough, putting greens, bunkers and water hazards. Ball behavior depends on the surface: fairways roll out, rough eats distance, bunkers are hard to escape, water costs a penalty stroke and a drop, and greens make putts easier.
 [*] Golf still works on plain ground if you don't want to paint anything.
-[/list]
-
-[b]Its own Golf tab[/b]
-[list]
-[*] Everything lives in one Golf tab in the architect menu: tees, holes, carts, terrain, trees, hedges, markers, a windsock, a scoreboard and a bag rack.
+[*] Find all building options in the architect menu's Golf tab: tees, holes, carts, terrain, trees, hedges, markers, a windsock, a scoreboard and a bag rack.
 [/list]
 
 [b]Trees and hedges that matter[/b]
 [list]
-[*] Golf trees and hedges use the game's own plants. A colonist with Plants skill 3 or more plants an established one, so it's landscaping, not a long wait.
-[*] Trees and hedges knock down low shots, and golfers aim around them.
+[*] Planted fully grown by a colonist with Plants 3+. They knock down low shots, and golfers aim around them.
 [/list]
 
 [b]Doglegs[/b]
@@ -33,19 +28,31 @@
 
 [b]Clubhouse[/b]
 [list]
-[*] A golf scoreboard or golf bag rack turns an enclosed room into a clubhouse. Trophies make it nicer, and golfers who played recently relax there for a mood boost that grows with the room.
+[*] A golf scoreboard or golf bag rack turns an enclosed room into a clubhouse. Trophies improve the room; recent golfers relax there for a mood boost that grows with its quality.
 [*] Bag racks store club sets and can be rotated.
 [/list]
 
 [b]Golfers who grow[/b]
 [list]
-[*] Every colonist has a golf level from 0 to 20 that grows with each hole played. Manipulation drives distance and putting, and Sight drives aim. Level is tracked by the mod, not as a new vanilla skill.
+[*] Every colonist has a golf level from 0 to 20 that grows with each hole played. Manipulation drives distance and putting, and Sight drives aim. Colony Golf tracks this level separately.
 [*] Craft golf club sets. Better quality hits farther, straighter and putts better. Colonists without a set play with improvised clubs.
-[*] Golf carts speed up a round: golfers ride between holes on a course round.
-[*] The rare Golf Enthusiast trait.
-[*] The colony's best golfer is the Colony Champion, shown on a leaderboard ranked by current form.
+[*] Golf carts speed up a round. Two golfers in a group share a cart, and the passenger takes over if the driver leaves.
+[*] Club sets double as a melee weapon: with no other weapon, the club is a golfer's main attack (11 blunt damage every 2 seconds) and shows in their hand mid-swing. A held weapon stays equipped and preferred.
+[*] Rare Golf Enthusiast trait.
+[*] A leaderboard ranks golfers by current form; the best is the Colony Champion.
 [*] Mood boosts for good holes and full rounds, a hole-in-one letter, and hole and course records.
-[*] Golf personalities: colonists cheer a hole in one they see, sulk after a bad round, grumble when someone takes the champion title, trash talk and banter on the course, and the top two golfers become rivals.
+[*] Golf personalities: colonists cheer witnessed holes in one, sulk after bad rounds, grumble about losing the champion title, trash talk and banter. The top two golfers become rivals.
+[/list]
+
+[b]Tee times and groups[/b]
+[list]
+[*] Golfers arriving at Hole 1 form a group of up to 4 (set 1 to 6). Extras wait for the next tee time, 1 RimWorld hour apart by default.
+[*] Groups play one shot at a time, furthest from the hole first, travel together, and wait for the hole ahead to clear. Tournaments play in pairs.
+[/list]
+
+[b]Fore![/b]
+[list]
+[*] A flying shot that lands near a pawn can bonk them for a minor bruise (25% within 0.85 cells, 12% out to 1.6, one pawn per shot, never the golfer who hit it). Putts, netted shots and holed balls never hit anyone, and accidental hits don't anger factions.
 [/list]
 
 [b]Weather you have to play through[/b]
@@ -56,48 +63,40 @@
 
 [b]Tournaments and seasonal majors[/b]
 [list]
-[*] Hold a tournament from a course tee or the leaderboard, or let the colony organize one now and then. Colonists play a full round in pairs with a live scoreboard. The winner gets an engraved trophy and a big mood boost.
-[*] Tournaments pause for raids, nightfall and bad weather, and pick up afterward. They are postponed, never cancelled.
+[*] Hold a tournament from a course tee or the leaderboard, or let the colony organize one now and then. Colonists play in pairs with a live scoreboard. The winner gets an engraved trophy and a big mood boost.
+[*] Tournaments pause for raids, nightfall and bad weather, and pick up afterward. Postponed tournaments are never cancelled.
 [*] One major per season: the Spring Open, Summer Championship, Autumn Classic and Winter Invitational, each with its own gold trophy.
 [*] A Tournament History window shows every past tournament with a color-coded hole-by-hole scorecard.
 [/list]
 
 [b]Visiting golfers[/b]
 [list]
-[*] Now and then 1 to 3 golfers from a friendly or neutral faction walk in to play your course. They borrow clubs from a bag rack and play with the same shots, wind and weather as your colonists. Their scores go on the scorecard, marked as visitors.
-[*] When they leave they pay a silver green fee and your goodwill with their faction goes up, with tips for a great round, a hole in one or a beautiful course.
-[*] A better course (more holes, a clubhouse, trees and hedges, real greens, tidy and in good repair) brings them more often. You can check the course rating from the scoreboard.
-[*] Keep them safe, fed and rested, and keep the course clean, or they leave unhappy.
+[*] Occasionally, 1 to 3 golfers from a friendly or neutral faction walk in to play your course. They borrow clubs from a bag rack and play with the same shots, wind and weather as your colonists. Their scores go on the scorecard, marked as visitors.
+[*] When they leave, they pay a silver green fee and improve your goodwill with their faction, with tips for a great round, a hole in one or a beautiful course.
+[*] Better courses attract more visitors. Check the course rating from the scoreboard.
+[*] Keep them safe, fed and rested, or they leave unhappy.
+[*] Send your best golfer to challenge a visitor to a match. A win gives a mood boost; a loss stings.
 [/list]
 
 [b]Guests from Hospitality and Hotels and Recreation (optional)[/b]
 [list]
-[*] If you also run [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3509486825]Hospitality[/url] or [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3814336747]Hotels and Recreation[/url], their guests can pick golf when they want recreation, the same way they pick other joy activities.
-[*] Guests play a practice hole or a few holes of your course while they stay, using their own clubs. They stay inside their guest area (Hospitality) or the hotel area (Hotels and Recreation), and you can forbid a tee or hole to keep them off it.
-[*] They pay a small green fee per hole when they have silver to spare (Hospitality guests pay from their pockets, Hotels and Recreation guests through the hotel's own sales), and golf's joy and mood boosts help their mood, which both mods use to rate a stay.
-[*] Their scores go on the scoreboard and in Tournament History with a teal GUESTS tag. They never touch your colonists' levels, records or the leaderboard, and the course is closed to them during tournaments.
-[*] This is a soft add-on: neither mod is required, there is no load order to set and no Harmony patch. Turn it off, or turn off the green fee, in the mod settings.
-[/list]
-
-[b]Challenges[/b]
-[list]
-[*] Send your best golfer to challenge a visitor to a match. A win gives a mood boost; a loss stings.
+[*] If you also run [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3509486825]Hospitality[/url] or [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3814336747]Hotels and Recreation[/url], their guests can choose golf for recreation.
+[*] Guests play a few holes with their own clubs, stay in their guest or hotel area, and pay a small green fee per hole if they have spare silver. Forbid a tee or hole to keep them off it.
+[*] Their scores show with a teal GUESTS tag and never touch your colonists' levels, records or leaderboard. The course is closed to them during tournaments.
+[*] Neither mod is required, and there's no load order.
 [/list]
 
 [b]Settings[/b]
 [list]
-[*] Options > Mod settings > Colony Golf lets you turn visitors off, change how often they come, and scale green fees (including 0x). A second section turns guest golf and guest green fees on or off.
+[*] Options > Mod settings > Colony Golf lets you turn visitors off, change how often they come, and scale green fees (including 0x). Other sections set group size and tee time spacing, toggle stray ball hits, and turn guest golf and guest green fees on or off.
 [/list]
 
 [hr][/hr]
 
 [h2]Compatibility[/h2]
 [list]
-[*] RimWorld 1.6 and 1.7 (separate builds are included and load automatically).
-[*] No Harmony and no DLC required. Everything uses the base game's systems.
-[*] No Harmony patches, so nothing here conflicts with other mods' patches. Colony Golf adds its own defs and doesn't edit vanilla ones.
-[*] Hospitality and Hotels and Recreation: optional, no load order needed (see Guests above). Real-world reports are welcome!
-[*] Safe to add to an existing save. Golf levels and records are stored by the mod, not as vanilla skills.
+[*] RimWorld 1.6 and 1.7 (separate builds load automatically).
+[*] No Harmony or DLC. Adds its own defs without editing vanilla ones or patching other mods.
 [*] Removing the mod mid-save isn't tested, so keep a backup.
 [*] Other mods that change pawn behavior or visitor groups are untested.
 [/list]
@@ -108,19 +107,19 @@
 [*] Visiting golfers walk the course; they don't use carts.
 [*] The game's weather affects play, but there is no night golf or lighting yet.
 [*] English only for now.
-[*] Not yet tested with large mod lists. Please report anything strange.
 [/list]
 
 [h2]Recent changes[/h2]
 [list]
+[*] [b]1.4[/b]: tee times and groups, shared carts, stray ball hits, club self-defense, and new course settings. v1.3 saves work.
 [*] [b]1.3[/b]: golf scoreboard and golf bag rack can be built from wood, metal or stone; new "Practice only" button on golf holes for putting practice; golf balls no longer fly through roofs or over roofed walls; new buildable Golf Net Post that stretches a tall driving-range net between two posts.
-[*] [b]1.2[/b]: fixed a red error from golf tree and hedge planting and hedges sometimes planting a tree; new painted golf hedge; putts in water now count as a hazard; golf surfaces for other mods.
-[*] [b]1.1[/b]: optional guest golf for Hospitality and Hotels and Recreation, plus new mod settings.
-[*] [b]1.0.1[/b]: fixed a red error when building a golf bag rack.
-[*] [b]1.0[/b]: first Workshop release.
+[*] [b]1.2[/b]: planting fixes, painted golf hedge, water putts count as hazards.
+[*] [b]1.1[/b]: optional guest golf for Hospitality and Hotels and Recreation.
 [/list]
 
 [h2]Feedback[/h2]
-Found a bug or have an idea? Leave a comment on this page. If you can, include your RimWorld version (1.6 or 1.7) and the red error text from the log.
+Found a bug or have an idea? Leave a comment on this page. Please include your RimWorld version and any red error text from the log.
 
 [i]Made by Krab Shack Games. All art and sound effects were made for this mod. Nothing is copied from the base game.[/i]
+
+(Built with help by AI tools)

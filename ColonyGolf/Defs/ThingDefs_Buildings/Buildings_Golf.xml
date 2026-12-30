@@ -107,7 +107,7 @@ Use "Practice only" to make this hole a putting practice hole, for example on a 
     <label>golf cart</label>
     <description>A little electric golf cart. Park it near your course (within 40 cells of any numbered course tee): a colonist starting a round of 2 or more holes walks to a free cart, hops in and rides it between holes, moving 60% faster until the round is over. If the nearest cart is taken, they try the next one, and a golfer who started on foot will pick up a cart that frees up near a later tee. The cart comes back to its spot afterward.
 
-One golfer per cart, so build a few for busy courses and tournaments. It runs on a long-life battery and needs no power.</description>
+Up to 2 golfers in the same group share a cart, so build a few for busy courses and tournaments. It runs on a long-life battery and needs no power.</description>
     <thingClass>ColonyGolf.Building_GolfCart</thingClass>
     <graphicData>
       <texPath>Things/Building/ColonyGolf/GolfCart</texPath>
